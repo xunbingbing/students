@@ -1,6 +1,5 @@
-import json
+from storage import load_all, save_all
 
-student_list = []
 
 class Student:
     def __init__(self, name, score):
@@ -11,22 +10,13 @@ class Student:
         return f"姓名：{self.name} 成绩：{self.score}"
 
 def load_data():
-    try:
-        with open("students.json", "r", encoding="utf-8") as f:
-            data_from_file = json.load(f)
-            student_list = []
-            for item in data_from_file:
-                student_list.append(Student(item["name"], item["score"]))
-    except FileNotFoundError:
-        student_list = []
-    return student_list
+    """磁盘上的 dict 列表 → Student 对象列表"""
+    return [Student(item["name"], item["score"]) for item in load_all()]
 
 def save_data(student_list):
-    data_to_save = []
-    for student in student_list:
-        data_to_save.append({"name": student.name, "score": student.score})
-    with open("students.json", "w", encoding="utf-8") as f:
-        json.dump(data_to_save, f, ensure_ascii=False, indent=4)
+    """Student 对象列表 → dict 列表，交给 storage 落盘"""
+    records = [{"name": s.name, "score": s.score} for s in student_list]
+    save_all(records)
 
 def add_student(student_list):
     try:
