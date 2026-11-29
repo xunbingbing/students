@@ -1,16 +1,36 @@
-import json
+import sqlite3
+from pathlib import Path
 
-DATA_FILE = "students.json"
+DB_FILE = Path(__file__).with_name("students.db")
+
+CREATE_SQL = """
+CREATE TABLE IF NOT EXISTS students (
+    id    INTEGER PRIMARY KEY AUTOINCREMENT,
+    name  TEXT    NOT NULL,
+    score INTEGER NOT NULL
+)
+"""
 
 def load_all():
-    """从磁盘读出全部记录，返回 dict 列表。文件不存在就返回空列表。"""
+    """读出全部记录，返回 dict 列表。"""
+    conn = sqlite3.connect(DB_FILE)
     try:
-        with open(DATA_FILE, "r", encoding="utf-8") as f:
-            return json.load(f)
-    except FileNotFoundError:
-        return []
+        conn.execute(CREATE_SQL)
+        rows = conn.execute("SELECT name, score FROM students ORDER BY id").fetchall()
+        return [{"name": name, "score": score} for name, score in rows]
+    finally:
+        conn.close()
 
 def save_all(records):
-    """把 dict 列表全部写回磁盘。"""
-    with open(DATA_FILE, "w", encoding="utf-8") as f:
-        json.dump(records, f, ensure_ascii=False, indent=4)
+    """全量覆盖写入。"""
+    conn = sqlite3.connect(DB_FILE)
+    try:
+        conn.execute(CREATE_SQL)
+        conn.execute("DELETE FROM students")
+        conn.executemany(
+            "INSERT INTO students (name, score) VALUES (?, ?)",
+            [(r["name"], r["score"]) for r in records],
+        )
+        conn.commit()
+    finally:
+        conn.close()
