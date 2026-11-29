@@ -499,20 +499,26 @@
 #     else:
 #         print("输入错误，请重新选择！")
 
+import os
+
+from ai_service import review_student
+
 from student_manager import (
     add_student,
     calculate_average,
     delete_student,
     find_student,
+    get_average,
+    get_student,
     load_data,
     save_data,
     show_students,
-    updata_student,
+    update_student,
 )
 
 student_list = load_data()
 
-import os
+
 
 def clear_screen():
     os.system("cls" if os.name == "nt" else "clear")
@@ -529,6 +535,7 @@ while True:
     print("4. 删除学生")
     print("5. 查找学生")
     print("6. 修改成绩")
+    print("7. AI点评")
     print("q. 退出系统")
     choice = input("请选择操作： ")
     if choice == "1":
@@ -542,7 +549,16 @@ while True:
     elif choice == "5":
         find_student(student_list)
     elif choice == "6":
-        updata_student(student_list)
+        update_student(student_list)
+    elif choice == "7":
+        name = input("请输入学生姓名：")
+        student = get_student(student_list, name)
+        if student is None:
+            print(f"未找到学生：{name}")
+        else:
+            print("AI 正在思考……")
+            text = review_student(student.name, student.score, get_average(student_list))
+            print(text)
     elif choice == "q":
         print("退出系统")
         save_data(student_list)

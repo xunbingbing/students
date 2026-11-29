@@ -55,6 +55,22 @@ def calculate_average(student_list):
         average = total / len(student_list)
         print(f"总成绩为：{total}，平均成绩为：{average}")
 
+def get_student(student_list, name):
+    """按姓名找学生，找不到返回 None。"""
+    for student in student_list:
+        if student.name == name:
+            return student
+    return None
+
+def get_average(student_list):
+    """返回平均分（float）。空列表返回 0.0。"""
+    if len(student_list) == 0:
+        return 0.0
+    total = 0
+    for student in student_list:
+        total += student.score
+    return total / len(student_list)
+
 def find_student(student_list):
     name = input("请输入要查找的学生姓名：")
     for student in student_list:
@@ -63,7 +79,7 @@ def find_student(student_list):
             return
     print(f"未找到学生：{name}")
 
-def updata_student(student_list):
+def update_student(student_list):
     name = input("请输入要修改成绩的学生姓名：")
     for student in student_list:
         if student.name == name:
