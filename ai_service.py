@@ -25,10 +25,18 @@ def ask(prompt):
 
 def review_student(name, score, average):
     """三个基本类型进，一段中文点评出。不认识 Student。"""
+    gap = score - average
+
+    if gap >= 0:
+        position = f"高于平均分 {gap:.1f} 分"
+    else:
+        position = f"低于平均分 {-gap:.1f} 分"
+
     prompt = (
         f"你是一位耐心但直接的老师。学生 {name} 这次考了 {score} 分，"
-        f"全班平均分是 {average:.1f} 分。"
+        f"全班平均分是 {average:.1f} 分，他{position}。"
         f"请用两三句话点评：先说他处在什么位置，再给一条具体可执行的学习建议。"
         f"不要客套话，不超过 80 字。"
+        f"只能基于以上给出的信息点评，不要假设其他细节（比如错题、课程、学习习惯）。"
     )
     return ask(prompt)
