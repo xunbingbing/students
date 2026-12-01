@@ -23,6 +23,17 @@ def ask(prompt):
     except requests.RequestException as e:
         return f"AI 服务暂时不可用：{e}"
 
+def _judge(gap):
+    """把差距翻成档位和建议。纯代码，模型不参与。"""
+    if gap >= 10:
+        return "明显高于平均水平", "保持现在的节奏，可以试着挑战一点更难的题。"
+    elif gap >= 0:
+        return "略高于平均水平", "基础已经稳了，把偶尔失分的地方补一补就行。"
+    elif gap > -10:
+        return "略低于平均水平", "差距不大，把错得最多的那一类题集中练一遍就够。"
+    else:
+        return "明显低于平均水平", "先把最基础的部分重新过一遍，别急着做难题。"
+
 def review_student(name, score, average):
     """三个基本类型进，一段中文点评出。不认识 Student。"""
     gap = score - average
@@ -32,13 +43,14 @@ def review_student(name, score, average):
     else:
         position = f"低于平均分 {-gap:.1f} 分"
 
+    level, advice = _judge(gap)
+
+    fact = f"{name} 这次考了 {score} 分，{position}，{level}。{advice}"
+    
     prompt = (
-        f"你是一位耐心但直接的老师。学生 {name} 这次考了 {score} 分，"
-        f"全班平均分是 {average:.1f} 分，他{position}。"
-        f"请用两三句话点评：先说他处在什么位置，再给一条具体可执行的学习建议。"
-        f"不要客套话，不超过 80 字。"
-        f"只能基于以上给出的信息点评，不要假设其他细节（比如错题、课程、学习习惯）。"
-        f"如果你觉得这些信息不足以判断原因，就直说'看不出具体原因'，"
-        f"不要编造课程、试卷、错题之类的细节。"
+        f"把下面这段评价改写得自然、口语化，像老师随口说的话。\n"
+        f"规矩：数字一个都不能改，不能增加原文没有的信息。\n"
+        f"原文：{fact}\n"
+        f"只输出改写后的那一句话，不超过 60 字。"
     )
     return ask(prompt)
