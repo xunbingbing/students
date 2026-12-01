@@ -53,4 +53,9 @@ def review_student(name, score, average):
         f"原文：{fact}\n"
         f"只输出改写后的那一句话，不超过 60 字。"
     )
-    return ask(prompt)
+    text =  ask(prompt)
+    
+    if level not in text or str(score) not in text:
+        return fact
+    
+    return text
