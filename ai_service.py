@@ -34,6 +34,10 @@ def _judge(gap):
     else:
         return "明显低于平均水平", "先把最基础的部分重新过一遍，别急着做难题。"
 
+def _looks_wrong(text, level, score):
+    """模型返回里丢了档位词或分数，就算不合格。"""
+    return level not in text or str(score) not in text
+
 def review_student(name, score, average):
     """三个基本类型进，一段中文点评出。不认识 Student。"""
     gap = score - average
@@ -55,7 +59,7 @@ def review_student(name, score, average):
     )
     text =  ask(prompt)
     
-    if level not in text or str(score) not in text:
+    if _looks_wrong(text, level, score):
         return fact
     
     return text
